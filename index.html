@@ -1527,6 +1527,9 @@ const FBCFG={apiKey:"AIzaSyAYpYzkRsj91PCCHJaEMitEuE5fKRBvotY",authDomain:"mr-mas
 const TEACHER="emasri@mdy.org";
 const REVIEWERS=["cschneer@mdy.org"]; /* MDY IT can sign in to review the site as a student would */
 const okEmail=e=>{e=String(e||"").toLowerCase();return e==TEACHER||REVIEWERS.includes(e)||/@stu\.mdy\.org$/.test(e)};
+/* What is saved to the student's account: lessons read, practice-question results, games finished, Science World Play XP, reading settings.
+   Notes, highlights, practice-test drafts and daily activity stay only on the student's own device. Practice test scores are shown on screen and not saved. */
+const CLOUD=["read","ans","done","games","vids","w","fs","lvl"];
 const EMPTYB={games:[],kahootMonth:[],kahootSeason:[],kahootLast:[]};
 let SIGNMSG="",FSET={},FBU=null,FDB=null,FKEY=null,UDOC=null,UDATA={},PEND={},PEND_T=null,LAST_W=0;
 firebase.initializeApp(FBCFG);const FAUTH=firebase.auth();FDB=firebase.firestore();
@@ -1544,18 +1547,18 @@ function flush(){if(!UDOC||!Object.keys(PEND).length)return Promise.resolve();co
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")flush()});
 addEventListener("pagehide",()=>flush());
 const J=(x,d)=>{try{return JSON.parse(x)}catch(e){return d}};
+function devMerge(cloud,cls){const c=J(cloud,{})||{};const loc=J(lsGet(KEY+":"+FBU.email.toLowerCase()+":"+cls),{})||{};["notes","hl","test","act"].forEach(k=>{if(loc[k])c[k]=loc[k]});return JSON.stringify(c)}
 const tKey=()=>"sw-fb-teacher:"+CLS;
 const setFor=c=>({testDates:JSON.stringify((FSET.testDates||{})[c]||{}),paceStart:(FSET.paceStart||{})[c]||"",curUnit:(FSET.curUnit||{})[c]||"",qhearS:FSET.qhearS||""});
 async function coachData(){const qs=await FDB.collection("users").get();const students=[],progress=[],subs=[];
  qs.forEach(d=>{const u=d.data();if(!u.email||u.email==TEACHER)return;students.push({email:u.email,name:u.name||u.email,cls:u.cls||"",level:2});
-  progress.push({email:u.email,name:u.name||"",cls:u.cls||"",updated:u.updated&&u.updated.toDate?u.updated.toDate():"",state:u.state||"",activity:u.act||""});
-  J(u.subs,[]).forEach(s=>subs.push(Object.assign({},s,{email:u.email,name:u.name||"",cls:u.cls||s.cls})))});
+  progress.push({email:u.email,name:u.name||"",cls:u.cls||"",updated:u.updated&&u.updated.toDate?u.updated.toDate():"",state:u.state||"",activity:""})});
  return JSON.stringify({students,progress,unmatched:[],subs,games:[],assignments:[],grades:[],classroom:{},settings:{testDates:"",paceStart:"",curUnit:"",qhearS:""},sheetUrl:""})}
 function MOCK(fn,...args){const r={
   getMyData:c=>{const t=FBU.email.toLowerCase()==TEACHER;const cls=t?(c||lsGet("sw-fb-tcls")||"6SCI-GRAY"):(UDATA.cls||"");if(t)lsSet("sw-fb-tcls",cls);
    return {ok:true,email:FBU.email.toLowerCase(),name:FBU.displayName||"",cls,level:2,isTeacher:t,onRoster:true,
-    state:t?(lsGet("sw-fb-teacher:"+cls)||""):(UDATA.state||""),activity:t?"":(UDATA.act||""),grades:[],subs:t?[]:J(UDATA.subs,[]),assignments:[],boards:EMPTYB,classroom:null,settings:setFor(cls)}},
-  saveProgress:st=>{if(ME.isTeacher){lsSet(tKey(),st);return true}const o=J(st,null);let act="";if(o&&o.act){act=JSON.stringify(o.act);delete o.act;st=JSON.stringify(o)}queue({state:st,act,name:FBU.displayName||"",cls:UDATA.cls||""});return true},
+    state:t?(lsGet("sw-fb-teacher:"+cls)||""):devMerge(UDATA.state,cls),activity:"",grades:[],subs:[],assignments:[],boards:EMPTYB,classroom:null,settings:setFor(cls)}},
+  saveProgress:st=>{if(ME.isTeacher){lsSet(tKey(),st);return true}const o=J(st,{})||{};const keep={};CLOUD.forEach(k=>{if(o[k]!==undefined)keep[k]=o[k]});queue({state:JSON.stringify(keep),name:FBU.displayName||"",cls:UDATA.cls||""});return true},
   logGame:()=>EMPTYB,
   saveSettings:async j=>{if(!ME.isTeacher)throw new Error("Teachers only.");const d=JSON.parse(j);if(!CLASSES.some(x=>x[0]==d.cls))throw new Error("Pick a class.");
    ["testDates","paceStart","curUnit"].forEach(k=>{if(d[k]===undefined)return;FSET[k]=Object.assign({},FSET[k]||{},{[d.cls]:k=="testDates"?J(d[k],{}):d[k]})});
@@ -1567,7 +1570,6 @@ function MOCK(fn,...args){const r={
   getCoachData:()=>{if(!ME.isTeacher)throw new Error("Teachers only.");return coachData()},
   submitWork:a=>{const x=JSON.parse(a);const t=(D.tests||[]).find(z=>z.id==x.itemId);let au=0,mx=0;(x.mc||[]).forEach(m=>{const q=m.qid?findQ(m.qid):t.mc[m.i];mx++;if(m.pick==q.c[q.a])au++});(x.fill||[]).forEach(f=>{mx++;if(t.fill[f.i].a.includes(String(f.text).trim().toLowerCase()))au++});const om=(x.open||[]).reduce((s,o)=>s+(o.pts||5),0);const id="S"+Date.now();
    const sub={id,date:new Date().toISOString(),cls:CLS,itemId:x.itemId,itemTitle:x.title,answers:a,autoScore:au,autoMax:mx,openScore:"",openMax:om,comment:"",status:om?"waiting":"graded"};
-   if(!ME.isTeacher){const subs=J(UDATA.subs,[]);subs.push(sub);UDATA.subs=JSON.stringify(subs.slice(-40));queue({subs:UDATA.subs},true)}
    return {id,auto:au,autoMax:mx,openMax:om}}};
  return new Promise((res,rej)=>setTimeout(async()=>{try{if(!r[fn])throw new Error("That part of Science World isn't available in this version.");res(await r[fn](...args))}catch(e){rej(e.message||String(e))}},10))}
 /* ---- screens ---- */
@@ -1591,6 +1593,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-fbsi
 FAUTH.onAuthStateChanged(async u=>{if(!u){FBU=null;UDOC=null;UDATA={};render();showSignIn();return}
  if(!okEmail(u.email)||!u.emailVerified){SIGNMSG=`${u.email} isn't an MDY student account. Sign in with your @stu.mdy.org account.`;await FAUTH.signOut();showSignIn();return}
  FBU=u;UDOC=FDB.collection("users").doc(u.uid);enter()});
+
+/* End of school year: Mr. Masri can delete every student's saved progress (MDY IT asked for this each June). */
+let WIPE_ARM=0;
+function wipeCard(){const v=$("#view");if(!v||!ME.isTeacher||cur!="coach"||v.querySelector(".fbwipe"))return;const d=document.createElement("div");d.className="card pad fbwipe";d.style.marginTop="18px";
+ d.innerHTML=`<h3 style="margin-top:0">End of school year</h3><p class="muted">Deletes every student's saved progress in all four classes. Do this at the end of each school year. It can't be undone.</p><button class="btn" data-fbwipe>Delete all student progress…</button>`;v.appendChild(d)}
+new MutationObserver(()=>wipeCard()).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-fbwipe]");if(!b||!ME.isTeacher)return;
+ if(Date.now()-WIPE_ARM>8000){WIPE_ARM=Date.now();b.textContent="Click again within 8 seconds to permanently delete all student progress";return}
+ b.disabled=true;b.textContent="Deleting…";try{const q=await FDB.collection("users").get();let n=0;for(const d of q.docs){if((d.data().email||"")!=TEACHER){await d.ref.delete();n++}}b.textContent=`Deleted ${n} students' progress.`;COACH=null}catch(err){b.disabled=false;b.textContent="Couldn't delete. Try again.";}});
 
 })();
 </script>
