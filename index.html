@@ -1395,7 +1395,8 @@ function shClick(d){const l=lesson(SHW.l);if(!l)return false;
  * Each student's progress is saved to their own record (users/{uid}); only they and Mr. Masri can read it. */
 const FBCFG={apiKey:"AIzaSyAYpYzkRsj91PCCHJaEMitEuE5fKRBvotY",authDomain:"mr-masri-s-classes.firebaseapp.com",projectId:"mr-masri-s-classes",storageBucket:"mr-masri-s-classes.firebasestorage.app",messagingSenderId:"680422099664",appId:"1:680422099664:web:18ec3bbde2d65804c3ecd5"};
 const TEACHER="emasri@mdy.org";
-const okEmail=e=>{e=String(e||"").toLowerCase();return e==TEACHER||/@stu\.mdy\.org$/.test(e)};
+const REVIEWERS=["cschneer@mdy.org"]; /* MDY IT can sign in to review the site as a student would */
+const okEmail=e=>{e=String(e||"").toLowerCase();return e==TEACHER||REVIEWERS.includes(e)||/@stu\.mdy\.org$/.test(e)};
 const EMPTYB={games:[],kahootMonth:[],kahootSeason:[],kahootLast:[]};
 let SIGNMSG="",FSET={},FBU=null,FDB=null,FKEY=null,UDOC=null,UDATA={},PEND={},PEND_T=null,LAST_W=0;
 firebase.initializeApp(FBCFG);const FAUTH=firebase.auth();FDB=firebase.firestore();
