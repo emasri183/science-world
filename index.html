@@ -1491,7 +1491,7 @@ async function enter(){gate(`<p>Opening your class…</p>`);
  try{const st=await FDB.doc("config/settings").get();FSET=st.exists?st.data():{}}catch(e){FSET={}}
  try{if(!D){const t=await decText("enc/data.bin");D=JSON.parse(t)}}catch(e){gate(`<h2 style="margin-top:0">Couldn't open the lessons</h2><p class="muted">${esc(String(e&&e.message||e))}</p><button class="btn" data-fbsignout>Sign out</button>`);return}
  if(FBU.email.toLowerCase()!=TEACHER){const s=await UDOC.get();UDATA=s.exists?s.data():{};if(!UDATA.cls){if(LINKCLS){await UDOC.set({email:FBU.email.toLowerCase(),name:FBU.displayName||"",cls:LINKCLS},{merge:true});UDATA.cls=LINKCLS}else{showPicker();return}}}
- call("getMyData",lsGet("sw-fb-tcls")||"").then(applyMe)}
+ call("getMyData",LINKCLS||lsGet("sw-fb-tcls")||"").then(applyMe)}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-fbsignin],[data-fbsignout],[data-pickcls],[data-chcls]");if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.dataset.fbsignin!==undefined){SIGNMSG="";const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});FAUTH.signInWithPopup(p).catch(err=>{if(!/popup-closed|cancelled/.test(String(err&&err.code)))showSignIn("Sign-in didn't finish. Try again.")});return}
  if(b.dataset.fbsignout!==undefined){await flush();FAUTH.signOut();return}
