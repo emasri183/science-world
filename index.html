@@ -421,7 +421,7 @@ body[data-cls] .pinbox{background-color:#fff!important;background-image:none!imp
 body[data-cls] .shbub{background-color:#fff!important;background-image:none!important;color:#1f2328!important;border-color:#e4e6ea!important}
 body[data-cls] .shdg{background-color:#fff!important;background-image:none!important;color:#1f2328!important;border-color:#e4e6ea!important}
 body[data-cls] .shq{background-color:#fff!important;background-image:none!important;color:#1f2328!important;border-color:#e4e6ea!important}
-body[data-cls] .strip i{background-color:#fff!important;background-image:none!important;color:#1f2328!important;border-color:#e4e6ea!important}
+
 body[data-cls] .tile{background-color:#fff!important;background-image:none!important;color:#1f2328!important;border-color:#e4e6ea!important}
 body[data-cls] .toast{background-color:#fff!important;background-image:none!important;color:#1f2328!important;border-color:#e4e6ea!important}
 body[data-cls] .wbadge{background-color:#fff!important;background-image:none!important;color:#1f2328!important;border-color:#e4e6ea!important}
@@ -451,7 +451,7 @@ body[data-cls] .side h4{color:#6b7280!important}
 body[data-cls] .tt,body[data-cls] .tm,body[data-cls] .sday,body[data-cls] .sday.event,body[data-cls] .sday.off{filter:brightness(.5) saturate(1.8)}
 body[data-cls] .wstars{color:#b45309!important}
 body[data-cls] .bar,body[data-cls] .nav .sub .pb{background-color:#e5e7eb!important}
-body[data-cls] .strip i,body[data-cls] .wprog i{background:var(--cc)!important}
+body[data-cls] .wprog i{background:var(--cc)!important}
 body[data-cls] .ol .ar button,body[data-cls] .wk{background-color:var(--soft)!important}
 body[data-cls] .toast{background-color:#1f2328!important;color:#fff!important}
 body[data-cls] .shstage{background:var(--soft)!important}
@@ -466,6 +466,10 @@ body[data-cls] .sday,body[data-cls] .sday.event,body[data-cls] .sday.off{color:#
 body[data-cls] #view p[style*="color:#fff"],body[data-cls] #view div[style*="color:#fff"]:not([style*="background"]){color:#5f6670!important}
 body[data-cls] .wmap .wn-st,body[data-cls] .wmap .wzone small{color:#ffd27a!important}
 body[data-cls] .wmap .wzone,body[data-cls] .wmap .wnode{background-color:transparent!important}
+body[data-cls] .strip i{background:#eceef1!important;box-shadow:none!important}
+body[data-cls] .strip i.a1{background:color-mix(in srgb,var(--cc) 30%,#fff)!important}
+body[data-cls] .strip i.a2{background:color-mix(in srgb,var(--cc) 65%,#fff)!important}
+body[data-cls] .strip i.a3{background:var(--cc)!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>window.__DATA=null;</script>
 </head>
@@ -1529,7 +1533,9 @@ const REVIEWERS=["cschneer@mdy.org"]; /* MDY IT can sign in to review the site a
 const okEmail=e=>{e=String(e||"").toLowerCase();return e==TEACHER||REVIEWERS.includes(e)||/@stu\.mdy\.org$/.test(e)};
 /* What is saved to the student's account: lessons read, practice-question results, games finished, Science World Play XP, reading settings.
    Notes, highlights, practice-test drafts and daily activity stay only on the student's own device. Practice test scores are shown on screen and not saved. */
-const CLOUD=["read","ans","done","games","vids","w","fs","lvl"];
+const CLOUD=["read","ans","done","games","vids","w","fs","lvl"]; /* plus a small daily study log (act): minutes, questions, games, lessons read, visits per day */
+const yearEnd=()=>{const d=new Date();const y=d.getMonth()>=6?d.getFullYear()+1:d.getFullYear();return new Date(y+"-06-30T23:59:00-04:00")};
+const expired=u=>{const e=u&&u.expireAt;const t=e&&e.toDate?e.toDate():(e?new Date(e):null);return !!(t&&t<new Date())};
 const EMPTYB={games:[],kahootMonth:[],kahootSeason:[],kahootLast:[]};
 let SIGNMSG="",FSET={},FBU=null,FDB=null,FKEY=null,UDOC=null,UDATA={},PEND={},PEND_T=null,LAST_W=0;
 firebase.initializeApp(FBCFG);const FAUTH=firebase.auth();FDB=firebase.firestore();
@@ -1547,18 +1553,19 @@ function flush(){if(!UDOC||!Object.keys(PEND).length)return Promise.resolve();co
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")flush()});
 addEventListener("pagehide",()=>flush());
 const J=(x,d)=>{try{return JSON.parse(x)}catch(e){return d}};
-function devMerge(cloud,cls){const c=J(cloud,{})||{};const loc=J(lsGet(KEY+":"+FBU.email.toLowerCase()+":"+cls),{})||{};["notes","hl","test","act"].forEach(k=>{if(loc[k])c[k]=loc[k]});return JSON.stringify(c)}
+function devMerge(cloud,cls){const c=J(cloud,{})||{};const loc=J(lsGet(KEY+":"+FBU.email.toLowerCase()+":"+cls),{})||{};["notes","hl","test"].forEach(k=>{if(loc[k])c[k]=loc[k]});return JSON.stringify(c)}
 const tKey=()=>"sw-fb-teacher:"+CLS;
 const setFor=c=>({testDates:JSON.stringify((FSET.testDates||{})[c]||{}),paceStart:(FSET.paceStart||{})[c]||"",curUnit:(FSET.curUnit||{})[c]||"",qhearS:FSET.qhearS||""});
 async function coachData(){const qs=await FDB.collection("users").get();const students=[],progress=[],subs=[];
- qs.forEach(d=>{const u=d.data();if(!u.email||u.email==TEACHER)return;students.push({email:u.email,name:u.name||u.email,cls:u.cls||"",level:2});
-  progress.push({email:u.email,name:u.name||"",cls:u.cls||"",updated:u.updated&&u.updated.toDate?u.updated.toDate():"",state:u.state||"",activity:""})});
+ qs.forEach(d=>{const u=d.data();if(!u.email||u.email==TEACHER||expired(u))return;students.push({email:u.email,name:u.name||u.email,cls:u.cls||"",level:2});
+  progress.push({email:u.email,name:u.name||"",cls:u.cls||"",updated:u.updated&&u.updated.toDate?u.updated.toDate():"",state:u.state||"",activity:u.act||""})});
  return JSON.stringify({students,progress,unmatched:[],subs,games:[],assignments:[],grades:[],classroom:{},settings:{testDates:"",paceStart:"",curUnit:"",qhearS:""},sheetUrl:""})}
 function MOCK(fn,...args){const r={
   getMyData:c=>{const t=FBU.email.toLowerCase()==TEACHER;const cls=t?(c||lsGet("sw-fb-tcls")||"6SCI-GRAY"):(UDATA.cls||"");if(t)lsSet("sw-fb-tcls",cls);
    return {ok:true,email:FBU.email.toLowerCase(),name:FBU.displayName||"",cls,level:2,isTeacher:t,onRoster:true,
-    state:t?(lsGet("sw-fb-teacher:"+cls)||""):devMerge(UDATA.state,cls),activity:"",grades:[],subs:[],assignments:[],boards:EMPTYB,classroom:null,settings:setFor(cls)}},
-  saveProgress:st=>{if(ME.isTeacher){lsSet(tKey(),st);return true}const o=J(st,{})||{};const keep={};CLOUD.forEach(k=>{if(o[k]!==undefined)keep[k]=o[k]});queue({state:JSON.stringify(keep),name:FBU.displayName||"",cls:UDATA.cls||""});return true},
+    state:t?(lsGet("sw-fb-teacher:"+cls)||""):devMerge(UDATA.state,cls),activity:t?"":(UDATA.act||""),grades:[],subs:[],assignments:[],boards:EMPTYB,classroom:null,settings:setFor(cls)}},
+  saveProgress:st=>{if(ME.isTeacher){lsSet(tKey(),st);return true}const o=J(st,{})||{};const keep={};CLOUD.forEach(k=>{if(o[k]!==undefined)keep[k]=o[k]});let act="";if(o.act){const ks=Object.keys(o.act).sort().slice(-120);const a={};ks.forEach(k=>a[k]=o.act[k]);act=JSON.stringify(a)}
+   queue({state:JSON.stringify(keep),act,name:FBU.displayName||"",cls:UDATA.cls||"",expireAt:firebase.firestore.Timestamp.fromDate(yearEnd())});return true},
   logGame:()=>EMPTYB,
   saveSettings:async j=>{if(!ME.isTeacher)throw new Error("Teachers only.");const d=JSON.parse(j);if(!CLASSES.some(x=>x[0]==d.cls))throw new Error("Pick a class.");
    ["testDates","paceStart","curUnit"].forEach(k=>{if(d[k]===undefined)return;FSET[k]=Object.assign({},FSET[k]||{},{[d.cls]:k=="testDates"?J(d[k],{}):d[k]})});
@@ -1583,7 +1590,7 @@ function showPicker(){gate(`<h2 style="margin-top:0">Hi ${esc((FBU.displayName||
 async function enter(){gate(`<p>Opening your class…</p>`);
  try{const st=await FDB.doc("config/settings").get();FSET=st.exists?st.data():{}}catch(e){FSET={}}
  try{if(!D){const t=await decText("enc/data.bin");D=JSON.parse(t)}}catch(e){gate(`<h2 style="margin-top:0">Couldn't open the lessons</h2><p class="muted">${esc(String(e&&e.message||e))}</p><button class="btn" data-fbsignout>Sign out</button>`);return}
- if(FBU.email.toLowerCase()!=TEACHER){const s=await UDOC.get();UDATA=s.exists?s.data():{};if(!UDATA.cls){if(LINKCLS){await UDOC.set({email:FBU.email.toLowerCase(),name:FBU.displayName||"",cls:LINKCLS},{merge:true});UDATA.cls=LINKCLS}else{showPicker();return}}}
+ if(FBU.email.toLowerCase()!=TEACHER){const s=await UDOC.get();UDATA=s.exists?s.data():{};if(expired(UDATA)){await UDOC.delete().catch(()=>{});UDATA={}}if(!UDATA.cls){if(LINKCLS){await UDOC.set({email:FBU.email.toLowerCase(),name:FBU.displayName||"",cls:LINKCLS},{merge:true});UDATA.cls=LINKCLS}else{showPicker();return}}}
  call("getMyData",LINKCLS||lsGet("sw-fb-tcls")||"").then(applyMe)}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-fbsignin],[data-fbsignout],[data-pickcls],[data-chcls]");if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.dataset.fbsignin!==undefined){SIGNMSG="";const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});FAUTH.signInWithPopup(p).catch(err=>{if(!/popup-closed|cancelled/.test(String(err&&err.code)))showSignIn("Sign-in didn't finish. Try again.")});return}
