@@ -1537,11 +1537,12 @@ async function dec(path){const r=await fetch(path,{cache:"no-cache"});if(!r.ok)r
  return crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},await getKey(),u.slice(12))}
 const decText=async p=>{const b=await dec(p);return b?new TextDecoder().decode(b):null};
 window.__FB={json:async p=>{const t=await decText(p);return t?JSON.parse(t):null}};
-/* writes: merged and sent at most every 20 seconds (keeps well inside the free daily limit), and right away when the page is hidden */
-function queue(o,now){Object.assign(PEND,o);clearTimeout(PEND_T);const wait=now?0:Math.max(0,20000-(Date.now()-LAST_W));PEND_T=setTimeout(flush,wait)}
+/* writes: merged and sent at most once a minute (keeps well inside the free daily limit), and right away when the page is hidden */
+function queue(o,now){Object.assign(PEND,o);clearTimeout(PEND_T);const wait=now?0:Math.max(0,60000-(Date.now()-LAST_W));PEND_T=setTimeout(flush,wait)}
 function flush(){if(!UDOC||!Object.keys(PEND).length)return Promise.resolve();const o=Object.assign({},PEND,{email:FBU.email.toLowerCase(),updated:firebase.firestore.FieldValue.serverTimestamp()});PEND={};LAST_W=Date.now();
  Object.assign(UDATA,o);return UDOC.set(o,{merge:true}).catch(()=>{toast("Couldn't save. Check your connection.")})}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")flush()});
+addEventListener("pagehide",()=>flush());
 const J=(x,d)=>{try{return JSON.parse(x)}catch(e){return d}};
 const tKey=()=>"sw-fb-teacher:"+CLS;
 const setFor=c=>({testDates:JSON.stringify((FSET.testDates||{})[c]||{}),paceStart:(FSET.paceStart||{})[c]||"",curUnit:(FSET.curUnit||{})[c]||"",qhearS:FSET.qhearS||""});
