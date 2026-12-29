@@ -337,6 +337,26 @@ td .pill{white-space:nowrap}td b{white-space:nowrap}
 .sumx dt{font-weight:800;color:var(--accent)}
 .sumx dd{margin:2px 0 0;color:var(--mute);font-size:15px;line-height:1.45}
 @media(max-width:560px){.sumx ol.facts li{padding-left:40px}}
+/* Each class has its own color (Muse edit): Gray = silver, Ruby = red, Plum = purple, Gold = gold */
+body[data-cls="6sci-gray"]{--cc:#a9b8c9;--cc2:#e2e8f0;--ccbg:rgba(169,184,201,.14)}
+body[data-cls="6sci-ruby"]{--cc:#f43f5e;--cc2:#fda4af;--ccbg:rgba(244,63,94,.14)}
+body[data-cls="6sci-plum"]{--cc:#a855f7;--cc2:#e9d5ff;--ccbg:rgba(168,85,247,.15)}
+body[data-cls="8sci-gold"]{--cc:#f5b301;--cc2:#fde68a;--ccbg:rgba(245,179,1,.14)}
+body[data-cls] .main{border-top:6px solid var(--cc)}
+body[data-cls] .side{box-shadow:inset -4px 0 0 var(--cc)}
+body[data-cls] h1.pg{background:linear-gradient(90deg,#fff,var(--cc2) 45%,var(--cc));-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-cls] .tabs button.on{background:linear-gradient(90deg,var(--cc),var(--cc2));color:#0b0b10;box-shadow:0 0 14px var(--ccbg)}
+body[data-cls] .btn.pri{background:linear-gradient(90deg,var(--cc),var(--cc2));color:#0b0b10;box-shadow:0 0 14px var(--ccbg)}
+body[data-cls] .nav button.on{background:var(--ccbg);box-shadow:inset 3px 0 0 var(--cc)}
+body[data-cls] .bar i{background:linear-gradient(90deg,var(--cc),var(--cc2));box-shadow:none}
+body[data-cls] .goal{background:var(--ccbg);color:var(--cc2);border-color:var(--cc)}
+body[data-cls] .logo{border-color:var(--cc);box-shadow:0 0 14px var(--ccbg)}
+body[data-cls] .logo svg{stroke:var(--cc)}
+body[data-cls] .clsSel{background:var(--ccbg);border-color:var(--cc);color:var(--cc2)}
+body[data-cls] .sumx b.fl,body[data-cls] .sumx dt{color:var(--cc2)}
+body[data-cls] .sumx mark{border-bottom-color:var(--cc)}
+.ccbadge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;background:var(--ccbg);color:var(--cc2);border:1px solid var(--cc)}
+.ccbadge i{width:12px;height:12px;border-radius:50%;background:var(--cc);display:inline-block}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>window.__DATA=null;</script>
 </head>
@@ -491,6 +511,7 @@ function go(v,a,push=true){if(push)hist.push([cur,arg]);cur=v;arg=a;$("#side").c
 
 /* ---------- views ---------- */
 function render(){
+  document.body.dataset.cls=(CLS||"").toLowerCase();
   if(!D){$("#view").innerHTML=`<div class="card pad empty">Loading Science World…</div>`;return}
   if(!S)S=blank();
   document.documentElement.style.setProperty("--fs",S.fs||1);
@@ -514,7 +535,7 @@ function home(){
   const up=[];if(t0&&tdd){const n=Math.round((parse(tdd)-parse(today()))/864e5);if(n>=0)up.push(`<button class="gcard up" data-go="testhub" data-a="${t0.id}"><span class="pill r">${n==0?"TODAY":n==1?"Tomorrow":n+" days"}</span><b>${esc(t0.title.replace(/^Practice /,""))}</b><div class="muted">${fmt(tdd,{weekday:"long",month:"long",day:"numeric"})} · tap for everything you need to study</div></button>`)}
   if(nq)up.push(`<button class="gcard up" data-go="tests"><span class="pill y">Every Thursday</span><b>Next quiz: ${fmt(nq,{weekday:"long",month:"short",day:"numeric"})}</b><div class="muted">Review this week's lessons and vocabulary.</div></button>`);
   UNITS().filter(u=>u.upcoming).forEach(u=>up.push(`<button class="gcard up" data-go="unit" data-a="${u.id}"><span class="pill y">Coming next</span><b>${esc(u.title.split(": ").slice(1).join(": ")||u.title)}</b><div class="muted">${esc(u.sub||"")} · ${u.lessons.length} lessons you can preview now</div></button>`));const nx=SCHOOL().filter(x=>x.d>=today()&&x.k!="event").slice(0,1)[0];if(nx)up.push(`<div class="gcard up"><span class="pill">School calendar</span><b>${esc(nx.t)}</b><div class="muted">${fmt(nx.d,{weekday:"long",month:"long",day:"numeric"})}</div></div>`);
-  return banner()+`<h1 class="pg">${name?(Object.keys(S.act||{}).length>1?"Welcome back, ":"Welcome, ")+esc(name)+"!":"Welcome to Science World"}</h1>${ME.ok&&!ME.isTeacher?`<p style="margin:-8px 0 16px"><span class="pill">Your class: ${esc(clsName(CLS))}</span></p>`:""}${up.length?`<h2 class="sec" style="margin-top:0">Coming up</h2><div class="grid2" style="margin-bottom:22px">${up.join("")}</div>`:""}<div class="qgo">${go4.map(([i,t,sub,v,a])=>`<button class="gcard" data-go="${v}" data-a="${a}"><span class="big" aria-hidden="true">${i}</span><b>${t}</b><div class="muted">${sub}</div></button>`).join("")}</div>`+calendarView(false)+
+  return banner()+`<h1 class="pg">${name?(Object.keys(S.act||{}).length>1?"Welcome back, ":"Welcome, ")+esc(name)+"!":"Welcome to Science World"}</h1>${CLS?`<p style="margin:-8px 0 16px"><span class="ccbadge"><i></i>${ME.isTeacher?"Viewing ":"Your class: "}${esc(clsName(CLS))}</span></p>`:""}${up.length?`<h2 class="sec" style="margin-top:0">Coming up</h2><div class="grid2" style="margin-bottom:22px">${up.join("")}</div>`:""}<div class="qgo">${go4.map(([i,t,sub,v,a])=>`<button class="gcard" data-go="${v}" data-a="${a}"><span class="big" aria-hidden="true">${i}</span><b>${t}</b><div class="muted">${sub}</div></button>`).join("")}</div>`+calendarView(false)+
   `<h2 class="sec">${UNITS().every(u=>u.grade==8)?"Units":"Chapters"}</h2>`+UNITS().map(unitCard).join("")+
   `<h2 class="sec">Keep going</h2><div class="grid2">${(u0?u0.lessons:LESSONS()).filter(l=>lessonPct(l)<100).slice(0,3).map(l=>`<button class="gcard" data-go="lesson" data-a="${l.id}"><span class="pill">${esc(l.unit.title.split(":")[0])}</span><b>${esc(l.title)}</b><div class="bar" style="margin-top:10px"><i style="width:${lessonPct(l)}%"></i></div><div class="muted" style="margin-top:6px">${lessonPct(l)}% done · Continue →</div></button>`).join("")}</div>`}
 function unitCard(u){const ls=u.lessons;const read=ls.filter(l=>S.read[l.id]).length;const tq=ls.reduce((a,l)=>a+l.qs.length,0);const aq=Object.keys(S.ans).filter(k=>ls.some(l=>k.startsWith(l.id+"-q"))).length;const ok=Object.keys(S.ans).filter(k=>S.ans[k]&&ls.some(l=>k.startsWith(l.id+"-q"))).length;
