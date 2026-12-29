@@ -376,6 +376,20 @@ body[data-cls] .clsSel option{background:var(--side)}
 body[data-cls] .nav button:hover{background:var(--side2)}
 body[data-cls] h2.sec{color:var(--cc2)}
 body[data-cls] .bar{background:var(--soft)}
+/* Calm look: no neon glows or glowing gradients (Muse edit) */
+:root{--glow:none!important}
+body[data-cls] *{text-shadow:none!important}
+body[data-cls] h1.pg{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important}
+body[data-cls] h2.sec{color:#f1f1f4}
+body[data-cls] .tabs button.on,body[data-cls] .btn.pri{background:var(--cc)!important;color:#111!important;box-shadow:none!important}
+body[data-cls] .gcard:hover{box-shadow:none!important}
+body[data-cls] .card,body[data-cls] .gcard{box-shadow:0 2px 8px rgba(0,0,0,.25)!important}
+body[data-cls] .logo,body[data-cls] .avatar,body[data-cls] .iconbtn,body[data-cls] .streak,body[data-cls] .search{box-shadow:none!important}
+body[data-cls] .bar i{background:var(--cc)!important}
+body[data-cls] .main{background:var(--bgc)!important}
+body[data-cls] .goal{color:#f1f1f4}
+body[data-cls] .pill{filter:saturate(.6)}
+body[data-cls] .avatar{background:var(--cc)!important;color:#111!important;border-color:transparent!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>window.__DATA=null;</script>
 </head>
