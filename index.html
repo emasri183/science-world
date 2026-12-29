@@ -357,6 +357,25 @@ body[data-cls] .sumx b.fl,body[data-cls] .sumx dt{color:var(--cc2)}
 body[data-cls] .sumx mark{border-bottom-color:var(--cc)}
 .ccbadge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;background:var(--ccbg);color:var(--cc2);border:1px solid var(--cc)}
 .ccbadge i{width:12px;height:12px;border-radius:50%;background:var(--cc);display:inline-block}
+/* Whole dashboard in the class color */
+body[data-cls="6sci-gray"]{--side:#161a20;--side2:#262d37;--card:#222932;--soft:#2a323d;--line:#3d4756;--bgc:#1b2028;--sideink:#e5e9f0;--sidemute:#9aa5b4;--mute:#a3adbb}
+body[data-cls="6sci-ruby"]{--side:#1d060c;--side2:#3a0f1a;--card:#320c16;--soft:#3e111d;--line:#6a1f33;--bgc:#26070f;--sideink:#ffe4ea;--sidemute:#d18a9b;--mute:#e3a5b4}
+body[data-cls="6sci-plum"]{--side:#14071f;--side2:#2c1242;--card:#251039;--soft:#2f1548;--line:#55307a;--bgc:#1a0a29;--sideink:#f3e8ff;--sidemute:#b79ad4;--mute:#c8b0e2}
+body[data-cls="8sci-gold"]{--side:#1a1303;--side2:#3a2b06;--card:#2c2105;--soft:#372a07;--line:#6e5312;--bgc:#211804;--sideink:#fff6dc;--sidemute:#cbb176;--mute:#ddc68f}
+body[data-cls]{background:var(--side)!important}
+body[data-cls] .main{background:radial-gradient(900px 520px at 85% -8%,var(--ccbg),transparent 62%),radial-gradient(800px 480px at -5% 10%,var(--ccbg),transparent 60%),var(--bgc)!important}
+body[data-cls] .side{background:var(--side)!important}
+body[data-cls] .card,body[data-cls] .gcard{background:var(--card)!important;border-color:var(--line)!important}
+body[data-cls] .gcard:hover{border-color:var(--cc)!important;box-shadow:0 0 16px var(--ccbg)!important}
+body[data-cls] .btn,body[data-cls] .opt{background:var(--soft);border-color:var(--line)}
+body[data-cls] .btn:hover:not(:disabled),body[data-cls] .opt:hover:not(:disabled){border-color:var(--cc)}
+body[data-cls] .tabs{background:var(--ccbg);border-color:var(--line)}
+body[data-cls] .tabs button{color:var(--cc2)}
+body[data-cls] .iconbtn,body[data-cls] .search,body[data-cls] .streak{background:var(--ccbg);border-color:var(--line)}
+body[data-cls] .clsSel option{background:var(--side)}
+body[data-cls] .nav button:hover{background:var(--side2)}
+body[data-cls] h2.sec{color:var(--cc2)}
+body[data-cls] .bar{background:var(--soft)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>window.__DATA=null;</script>
 </head>
